@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="God Report — 100-day personal tracking app">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="data:,">
+  <title>God Report</title>
+  <style>
+    :root { color-scheme: light; --ink:#111; --line:#dedede; --muted:#666; --paper:#fff; --soft:#f5f5f5; }
+    * { box-sizing:border-box; }
+    html { background:var(--paper); }
+    body { margin:0; color:var(--ink); background:var(--paper); font-family:Arial,Helvetica,sans-serif; -webkit-font-smoothing:antialiased; }
+    .app { width:min(100%,560px); margin:0 auto; padding: max(18px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom)); }
+    header { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:5px 1px 15px; }
+    h1 { font-size:25px; letter-spacing:-.8px; margin:0; font-weight:800; }
+    .nav { display:grid; grid-template-columns:48px 1fr 48px; gap:8px; align-items:center; }
+    button { border:1px solid var(--ink); color:var(--ink); background:#fff; border-radius:10px; min-height:44px; font-size:18px; font-weight:600; cursor:pointer; touch-action:manipulation; }
+    button:disabled { opacity:.28; cursor:default; }
+    .day-meta { text-align:center; line-height:1.35; min-width:0; }
+    #dayNumber { display:block; font-size:17px; font-weight:800; }
+    #dayDate { display:block; color:var(--muted); font-size:13px; }
+    .blocks { display:grid; gap:9px; margin-top:15px; }
+    .block { border:1px solid var(--line); border-radius:12px; padding:10px; }
+    .block-title { font-size:14px; font-weight:800; margin:0 0 9px; }
+    .fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+    .field { min-width:0; }
+    .field label { display:block; font-size:11px; font-weight:700; margin:0 0 5px 1px; }
+    .field input { width:100%; height:43px; border:1px solid #bdbdbd; border-radius:8px; background:#fff; color:#111; padding:0 8px; font-size:17px; font-weight:600; outline:none; appearance:textfield; -moz-appearance:textfield; }
+    .field input::-webkit-inner-spin-button,.field input::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
+    .field input:focus { border:2px solid #111; padding-left:7px; }
+    .footer { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:16px; }
+    .footer button { font-size:12px; min-height:38px; padding:0 11px; border-color:#aaa; border-radius:8px; }
+    .saved { color:var(--muted); font-size:11px; text-align:right; min-height:14px; }
+    .file-input { display:none; }
+    @media (max-width:360px) { .app{padding-left:10px;padding-right:10px}.fields{gap:6px}.field input{height:41px;font-size:16px}.field label{font-size:10px}.block{padding:9px} }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header><h1>God Report</h1></header>
+    <nav class="nav" aria-label="Day navigation">
+      <button id="prevDay" type="button" aria-label="Previous day">‹</button>
+      <div class="day-meta"><span id="dayNumber">Day 1 / 100</span><span id="dayDate"></span></div>
+      <button id="nextDay" type="button" aria-label="Next day">›</button>
+    </nav>
+    <section class="blocks" id="blocks" aria-label="30-minute tracking blocks"></section>
+    <div class="footer">
+      <button id="exportBtn" type="button">Export JSON</button>
+      <button id="importBtn" type="button">Restore JSON</button>
+      <input class="file-input" id="importFile" type="file" accept="application/json,.json">
+      <span class="saved" id="saveStatus" aria-live="polite"></span>
+    </div>
+  </main>
+<script>
+(() => {
+  "use strict";
+  const START = new Date(2026, 11, 7);
+  const DAYS = 100;
+  const FIELDS = ["Focus", "Obsession", "Fast", "Pain", "Satisfaction", "Combined"];
+  const KEY = "god-report-data-v1";
+  let currentDay = 0;
+  let records = loadData();
+
+  function loadData() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(KEY) || "{}");
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch { return {}; }
+  }
+  function dayDate(index) {
+    const d = new Date(START);
+    d.setDate(START.getDate() + index);
+    return d;
+  }
+  function dateLabel(d) {
+    return new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"long", year:"numeric" }).format(d);
+  }
+  function timeLabel(blockIndex) {
+    const total = 6 * 60 + blockIndex * 30;
+    const startH = Math.floor(total / 60), startM = total % 60;
+    const endTotal = total + 30;
+    const endH = Math.floor(endTotal / 60) % 24, endM = endTotal % 60;
+    const fmt = (h,m) => {
+      const suffix = h < 12 ? "AM" : "PM";
+      const hour = h % 12 || 12;
+      return `${hour}:${String(m).padStart(2,"0")} ${suffix}`;
+    };
+    return `${fmt(startH,startM)}–${fmt(endH,endM)}`;
+  }
+  function dayKey(index) { return String(index + 1); }
+  function render() {
+    document.getElementById("dayNumber").textContent = `Day ${currentDay + 1} / ${DAYS}`;
+    document.getElementById("dayDate").textContent = dateLabel(dayDate(currentDay));
+    document.getElementById("prevDay").disabled = currentDay === 0;
+    document.getElementById("nextDay").disabled = currentDay === DAYS - 1;
+    const container = document.getElementById("blocks");
+    const fragment = document.createDocumentFragment();
+    const dayData = records[dayKey(currentDay)] || {};
+    for (let i = 0; i < 36; i++) {
+      const card = document.createElement("article");
+      card.className = "block";
+      const title = document.createElement("h2");
+      title.className = "block-title";
+      title.textContent = timeLabel(i);
+      card.appendChild(title);
+      const fields = document.createElement("div");
+      fields.className = "fields";
+      for (const field of FIELDS) {
+        const wrap = document.createElement("div");
+        wrap.className = "field";
+        const id = `d${currentDay + 1}-b${i}-${field.toLowerCase()}`;
+        const label = document.createElement("label");
+        label.htmlFor = id;
+        label.textContent = field;
+        const input = document.createElement("input");
+        input.id = id;
+        input.type = "number";
+        input.inputMode = "decimal";
+        input.step = "any";
+        input.autocomplete = "off";
+        input.setAttribute("aria-label", `${timeLabel(i)} ${field}`);
+        input.value = dayData[i]?.[field] ?? "";
+        input.addEventListener("input", () => saveValue(i, field, input.value));
+        wrap.append(label, input);
+        fields.appendChild(wrap);
+      }
+      card.append(title, fields);
+      fragment.appendChild(card);
+    }
+    container.replaceChildren(fragment);
+    document.getElementById("saveStatus").textContent = "";
+    window.scrollTo({ top:0, behavior:"instant" });
+  }
+  function saveValue(block, field, value) {
+    const dKey = dayKey(currentDay);
+    if (!records[dKey]) records[dKey] = {};
+    if (!records[dKey][block]) records[dKey][block] = {};
+    if (value === "") delete records[dKey][block][field];
+    else records[dKey][block][field] = value;
+    try {
+      localStorage.setItem(KEY, JSON.stringify(records));
+      document.getElementById("saveStatus").textContent = "Saved";
+    } catch {
+      document.getElementById("saveStatus").textContent = "Save failed";
+    }
+  }
+  document.getElementById("prevDay").addEventListener("click", () => { if(currentDay>0){currentDay--;render();} });
+  document.getElementById("nextDay").addEventListener("click", () => { if(currentDay<DAYS-1){currentDay++;render();} });
+  document.getElementById("exportBtn").addEventListener("click", () => {
+    const payload = { app:"God Report", version:1, startDate:"2026-12-07", days:100, fields:FIELDS, records };
+    const blob = new Blob([JSON.stringify(payload,null,2)], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href=url; a.download="god-report-backup.json"; a.click();
+    URL.revokeObjectURL(url);
+  });
+  document.getElementById("importBtn").addEventListener("click", () => document.getElementById("importFile").click());
+  document.getElementById("importFile").addEventListener("change", async (event) => {
+    const file = event.target.files?.[0]; if(!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      const incoming = parsed?.records;
+      if (parsed?.app !== "God Report" || !incoming || typeof incoming !== "object" || Array.isArray(incoming)) throw new Error("Invalid backup");
+      const clean = {};
+      for(let day=1; day<=DAYS; day++) {
+        const source = incoming[String(day)];
+        if(!source || typeof source !== "object" || Array.isArray(source)) continue;
+        clean[String(day)] = {};
+        for(let block=0; block<36; block++) {
+          const row = source[block];
+          if(!row || typeof row !== "object" || Array.isArray(row)) continue;
+          clean[String(day)][block] = {};
+          for(const field of FIELDS) {
+            const v = row[field];
+            if(v !== undefined && v !== null && v !== "" && Number.isFinite(Number(v))) clean[String(day)][block][field] = String(v);
+          }
+        }
+      }
+      records = clean;
+      localStorage.setItem(KEY, JSON.stringify(records));
+      render();
+      document.getElementById("saveStatus").textContent = "Restored";
+    } catch { alert("Could not restore this JSON backup."); }
+    event.target.value = "";
+  });
+  render();
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
+  }
+})();
+</script>
+</body>
+</html>
