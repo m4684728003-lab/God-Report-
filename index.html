@@ -3,193 +3,805 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="God Report — 100-day personal tracking app">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="God Report — 100-day performance tracker">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="./icon-192.png" type="image/png">
   <title>God Report</title>
   <style>
-    :root { color-scheme: light; --ink:#111; --line:#dedede; --muted:#666; --paper:#fff; --soft:#f5f5f5; }
-    * { box-sizing:border-box; }
-    html { background:var(--paper); }
-    body { margin:0; color:var(--ink); background:var(--paper); font-family:Arial,Helvetica,sans-serif; -webkit-font-smoothing:antialiased; }
-    .app { width:min(100%,560px); margin:0 auto; padding: max(18px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom)); }
-    header { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:5px 1px 15px; }
-    h1 { font-size:25px; letter-spacing:-.8px; margin:0; font-weight:800; }
-    .nav { display:grid; grid-template-columns:48px 1fr 48px; gap:8px; align-items:center; }
-    button { border:1px solid var(--ink); color:var(--ink); background:#fff; border-radius:10px; min-height:44px; font-size:18px; font-weight:600; cursor:pointer; touch-action:manipulation; }
-    button:disabled { opacity:.28; cursor:default; }
-    .day-meta { text-align:center; line-height:1.35; min-width:0; }
-    #dayNumber { display:block; font-size:17px; font-weight:800; }
-    #dayDate { display:block; color:var(--muted); font-size:13px; }
-    .blocks { display:grid; gap:9px; margin-top:15px; }
-    .block { border:1px solid var(--line); border-radius:12px; padding:10px; }
-    .block-title { font-size:14px; font-weight:800; margin:0 0 9px; }
-    .fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
-    .field { min-width:0; }
-    .field label { display:block; font-size:11px; font-weight:700; margin:0 0 5px 1px; }
-    .field input { width:100%; height:43px; border:1px solid #bdbdbd; border-radius:8px; background:#fff; color:#111; padding:0 8px; font-size:17px; font-weight:600; outline:none; appearance:textfield; -moz-appearance:textfield; }
-    .field input::-webkit-inner-spin-button,.field input::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
-    .field input:focus { border:2px solid #111; padding-left:7px; }
-    .footer { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:16px; }
-    .footer button { font-size:12px; min-height:38px; padding:0 11px; border-color:#aaa; border-radius:8px; }
-    .saved { color:var(--muted); font-size:11px; text-align:right; min-height:14px; }
-    .file-input { display:none; }
-    @media (max-width:360px) { .app{padding-left:10px;padding-right:10px}.fields{gap:6px}.field input{height:41px;font-size:16px}.field label{font-size:10px}.block{padding:9px} }
+    :root {
+      color-scheme: dark;
+      --bg: #060a12;
+      --navy: #0a1424;
+      --panel: #0d192b;
+      --panel-2: #101f34;
+      --line: rgba(143, 169, 207, .19);
+      --line-strong: rgba(173, 194, 226, .3);
+      --text: #f4f7fc;
+      --muted: #8e9db5;
+      --gold: #e7bf62;
+      --green: #39d98a;
+      --red: #ff4351;
+    }
+    * { box-sizing: border-box; }
+    html { min-width: 320px; min-height: 100%; background: var(--bg); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 50% -18%, rgba(31, 70, 122, .34), transparent 48%),
+        radial-gradient(ellipse at 100% 40%, rgba(12, 39, 76, .16), transparent 42%),
+        linear-gradient(180deg, #080e19 0%, #05080f 100%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    .app {
+      width: min(100%, 1440px);
+      margin: 0 auto;
+      padding: max(16px, env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom));
+    }
+    .topbar {
+      position: relative;
+      display: grid;
+      grid-template-columns: 46px 1fr 46px;
+      align-items: center;
+      min-height: 58px;
+      margin-bottom: 15px;
+    }
+    .brand {
+      margin: 0;
+      text-align: center;
+      color: #f7f8fc;
+      font-size: clamp(25px, 4vw, 35px);
+      line-height: 1;
+      font-weight: 950;
+      letter-spacing: .105em;
+      text-indent: .105em;
+      text-shadow: 0 0 22px rgba(93, 135, 197, .22);
+    }
+    .nav-button {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      color: #dce6f5;
+      background: linear-gradient(180deg, rgba(23, 41, 67, .94), rgba(10, 20, 35, .96));
+      box-shadow: inset 0 1px rgba(255,255,255,.04), 0 8px 22px rgba(0,0,0,.2);
+      font-size: 25px;
+      line-height: 1;
+      cursor: pointer;
+      transition: border-color .18s ease, transform .18s ease, opacity .18s ease;
+    }
+    .nav-button:hover:not(:disabled) { border-color: rgba(231,191,98,.72); transform: translateY(-1px); }
+    .nav-button:focus-visible, .action-button:focus-visible, .score-input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .nav-button:disabled { opacity: .22; cursor: default; }
+    .day-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 0 auto 17px;
+      max-width: 980px;
+    }
+    .day-cell {
+      display: grid;
+      place-items: center;
+      min-height: 66px;
+      padding: 10px 8px;
+      border: 1px solid rgba(139, 166, 207, .2);
+      border-radius: 13px;
+      background: linear-gradient(145deg, rgba(18, 34, 57, .97), rgba(9, 17, 30, .98));
+      box-shadow: inset 0 1px rgba(255,255,255,.035), 0 10px 24px rgba(0,0,0,.16);
+      text-align: center;
+      min-width: 0;
+    }
+    .day-cell strong {
+      font-size: clamp(17px, 2.3vw, 22px);
+      line-height: 1.1;
+      letter-spacing: .045em;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    #dailyResult {
+      font-size: clamp(23px, 3.3vw, 31px);
+      letter-spacing: -.035em;
+      font-weight: 950;
+      color: #f4d58e;
+      text-shadow: 0 0 12px rgba(231,191,98,.22), 0 0 25px rgba(231,191,98,.12);
+    }
+    .table-shell {
+      overflow: auto;
+      max-width: 100%;
+      border: 1px solid rgba(133, 161, 205, .24);
+      border-radius: 15px;
+      background: rgba(8, 15, 26, .96);
+      box-shadow: 0 18px 50px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.025);
+      scrollbar-color: #465b7b #0b1422;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      width: 100%;
+      min-width: 1010px;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+    }
+    col.time-col { width: 132px; }
+    col.score-col { width: 125px; }
+    col.combined-col { width: 135px; }
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      height: 47px;
+      padding: 8px 7px;
+      color: #b8c6dc;
+      background: linear-gradient(180deg, #162944, #102039);
+      border-bottom: 1px solid rgba(165, 190, 226, .27);
+      font-size: 11px;
+      line-height: 1.1;
+      font-weight: 850;
+      letter-spacing: .09em;
+      text-align: center;
+      white-space: nowrap;
+    }
+    thead th:first-child {
+      left: 0;
+      z-index: 5;
+      text-align: left;
+      padding-left: 17px;
+      background: linear-gradient(180deg, #1a304f, #142641);
+    }
+    tbody td {
+      height: 61px;
+      padding: 6px 8px;
+      border-bottom: 1px solid rgba(133, 161, 205, .12);
+      border-right: 1px solid rgba(133, 161, 205, .075);
+      background: rgba(12, 23, 39, .94);
+      text-align: center;
+      vertical-align: middle;
+    }
+    tbody tr:nth-child(even) td { background: rgba(15, 28, 47, .96); }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      padding-left: 14px;
+      text-align: left;
+      color: #d6e0ef;
+      background: #101f34;
+      box-shadow: 7px 0 13px rgba(0,0,0,.14);
+      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 760;
+      letter-spacing: .015em;
+    }
+    tbody tr:nth-child(even) td:first-child { background: #13243c; }
+    .score-stack {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 72px;
+      min-height: 45px;
+      margin: 0 auto;
+      padding: 3px 6px 14px;
+      border: 1px solid rgba(137, 162, 199, .18);
+      border-radius: 9px;
+      background: linear-gradient(180deg, rgba(5, 11, 20, .92), rgba(10, 18, 31, .94));
+      box-shadow: inset 0 1px rgba(255,255,255,.025), 0 3px 8px rgba(0,0,0,.14);
+    }
+    .score-stack:focus-within {
+      border-color: rgba(231, 191, 98, .76);
+      box-shadow: 0 0 0 2px rgba(231,191,98,.1), 0 0 14px rgba(231,191,98,.08);
+    }
+    .score-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      border: 0;
+      border-radius: inherit;
+      outline: 0;
+      padding: 2px 4px 14px;
+      text-align: center;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      caret-color: #f5d78e;
+      background: transparent;
+      font-size: 18px;
+      font-weight: 850;
+      appearance: textfield;
+      -moz-appearance: textfield;
+    }
+    .score-input::-webkit-inner-spin-button, .score-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    .score-value {
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
+      font-size: 19px;
+      line-height: 1.05;
+      font-weight: 950;
+      letter-spacing: -.025em;
+      font-variant-numeric: tabular-nums;
+    }
+    .delta {
+      position: absolute;
+      right: 6px;
+      bottom: 3px;
+      z-index: 1;
+      min-height: 10px;
+      font-size: 9px;
+      line-height: 1;
+      font-weight: 850;
+      letter-spacing: .015em;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+    .delta-up { color: #42e39a; text-shadow: 0 0 8px rgba(57,217,138,.18); }
+    .delta-down { color: #ff6873; text-shadow: 0 0 8px rgba(255,67,81,.16); }
+    .delta-same { color: #9aa8bc; }
+    .score-red-0 { color: #ff1729; text-shadow: 0 0 10px rgba(255,23,41,.55), 0 0 21px rgba(255,23,41,.24); }
+    .score-red-1 { color: #f32638; text-shadow: 0 0 9px rgba(243,38,56,.43); }
+    .score-red-2 { color: #e53b4c; text-shadow: 0 0 8px rgba(229,59,76,.32); }
+    .score-red-3 { color: #d95765; text-shadow: 0 0 7px rgba(217,87,101,.23); }
+    .score-red-4 { color: #ca6875; text-shadow: 0 0 6px rgba(202,104,117,.17); }
+    .score-green-5 { color: #48bd82; text-shadow: 0 0 7px rgba(57,217,138,.13); }
+    .score-green-6 { color: #39d98a; text-shadow: 0 0 9px rgba(57,217,138,.18); }
+    .score-green-7 { color: #58f0a5; text-shadow: 0 0 12px rgba(57,217,138,.24); }
+    .score-gold-8, .score-gold-9, .score-gold-10 {
+      background: linear-gradient(112deg, #8b641c 0%, #d8ae4d 17%, #fff0b1 31%, #bd8b2b 44%, #fff7d0 57%, #c18d28 72%, #ffe5a0 88%, #8f631a 100%);
+      background-size: 260% 100%;
+      background-position: 0% 50%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      animation: goldSweep 2.8s linear infinite;
+      filter: drop-shadow(0 0 5px rgba(236,190,82,.38));
+    }
+    .score-gold-9 { filter: drop-shadow(0 0 7px rgba(244,198,88,.5)) drop-shadow(0 0 13px rgba(221,166,48,.22)); animation-duration: 2.4s; }
+    .score-gold-10 { filter: drop-shadow(0 0 8px rgba(255,220,122,.76)) drop-shadow(0 0 16px rgba(238,180,51,.48)) drop-shadow(0 0 27px rgba(230,173,54,.22)); animation-duration: 1.9s; }
+    @keyframes goldSweep { 0% { background-position: 0% 50%; } 100% { background-position: 260% 50%; } }
+    .computed-stack { border-color: rgba(214, 174, 85, .19); background: linear-gradient(180deg, rgba(24, 25, 27, .96), rgba(13, 19, 29, .98)); }
+    .computed-stack .score-value { font-size: 19px; }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 9px;
+      min-height: 48px;
+      padding-top: 12px;
+    }
+    .action-button {
+      min-height: 36px;
+      padding: 0 12px;
+      border: 1px solid rgba(150, 174, 210, .25);
+      border-radius: 9px;
+      color: #becbe0;
+      background: rgba(15, 29, 49, .72);
+      font-size: 11px;
+      font-weight: 760;
+      letter-spacing: .025em;
+      cursor: pointer;
+    }
+    .action-button:hover { border-color: rgba(231,191,98,.6); color: #f6d894; }
+    .save-state { margin-right: auto; color: #7f93ae; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+    .file-input { display: none; }
+    @media (max-width: 600px) {
+      .app { padding-left: 10px; padding-right: 10px; }
+      .topbar { margin-bottom: 12px; min-height: 52px; }
+      .nav-button { width: 38px; height: 38px; border-radius: 11px; }
+      .day-strip { gap: 6px; margin-bottom: 12px; }
+      .day-cell { min-height: 58px; padding: 8px 4px; border-radius: 10px; }
+      table { min-width: 1000px; }
+      thead th { height: 43px; }
+      tbody td { height: 57px; padding: 5px 6px; }
+      .score-stack { min-width: 68px; min-height: 43px; }
+      .toolbar { padding-top: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
   </style>
 </head>
 <body>
   <main class="app">
-    <header><h1>God Report</h1></header>
-    <nav class="nav" aria-label="Day navigation">
-      <button id="prevDay" type="button" aria-label="Previous day">‹</button>
-      <div class="day-meta"><span id="dayNumber">Day 1 / 100</span><span id="dayDate"></span></div>
-      <button id="nextDay" type="button" aria-label="Next day">›</button>
-    </nav>
-    <section class="blocks" id="blocks" aria-label="30-minute tracking blocks"></section>
-    <div class="footer">
-      <button id="exportBtn" type="button">Export JSON</button>
-      <button id="importBtn" type="button">Restore JSON</button>
-      <input class="file-input" id="importFile" type="file" accept="application/json,.json">
-      <span class="saved" id="saveStatus" aria-live="polite"></span>
-    </div>
-  </main>
-<script>
-(() => {
-  "use strict";
-  const START = new Date(2026, 11, 7);
-  const DAYS = 100;
-  const FIELDS = ["Focus", "Obsession", "Fast", "Pain", "Satisfaction", "Combined"];
-  const KEY = "god-report-data-v1";
-  let currentDay = 0;
-  let records = loadData();
+    <header class="topbar">
+      <button class="nav-button" id="prevDay" type="button" aria-label="Previous day">‹</button>
+      <h1 class="brand">GOD REPORT</h1>
+      <button class="nav-button" id="nextDay" type="button" aria-label="Next day">›</button>
+    </header>
 
-  function loadData() {
-    try {
-      const parsed = JSON.parse(localStorage.getItem(KEY) || "{}");
-      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
-    } catch { return {}; }
-  }
-  function dayDate(index) {
-    const d = new Date(START);
-    d.setDate(START.getDate() + index);
-    return d;
-  }
-  function dateLabel(d) {
-    return new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"long", year:"numeric" }).format(d);
-  }
-  function timeLabel(blockIndex) {
-    const total = 6 * 60 + blockIndex * 30;
-    const startH = Math.floor(total / 60), startM = total % 60;
-    const endTotal = total + 30;
-    const endH = Math.floor(endTotal / 60) % 24, endM = endTotal % 60;
-    const fmt = (h,m) => {
-      const suffix = h < 12 ? "AM" : "PM";
-      const hour = h % 12 || 12;
-      return `${hour}:${String(m).padStart(2,"0")} ${suffix}`;
-    };
-    return `${fmt(startH,startM)}–${fmt(endH,endM)}`;
-  }
-  function dayKey(index) { return String(index + 1); }
-  function render() {
-    document.getElementById("dayNumber").textContent = `Day ${currentDay + 1} / ${DAYS}`;
-    document.getElementById("dayDate").textContent = dateLabel(dayDate(currentDay));
-    document.getElementById("prevDay").disabled = currentDay === 0;
-    document.getElementById("nextDay").disabled = currentDay === DAYS - 1;
-    const container = document.getElementById("blocks");
-    const fragment = document.createDocumentFragment();
-    const dayData = records[dayKey(currentDay)] || {};
-    for (let i = 0; i < 36; i++) {
-      const card = document.createElement("article");
-      card.className = "block";
-      const title = document.createElement("h2");
-      title.className = "block-title";
-      title.textContent = timeLabel(i);
-      card.appendChild(title);
-      const fields = document.createElement("div");
-      fields.className = "fields";
-      for (const field of FIELDS) {
-        const wrap = document.createElement("div");
-        wrap.className = "field";
-        const id = `d${currentDay + 1}-b${i}-${field.toLowerCase()}`;
-        const label = document.createElement("label");
-        label.htmlFor = id;
-        label.textContent = field;
-        const input = document.createElement("input");
-        input.id = id;
-        input.type = "number";
-        input.inputMode = "decimal";
-        input.step = "any";
-        input.autocomplete = "off";
-        input.setAttribute("aria-label", `${timeLabel(i)} ${field}`);
-        input.value = dayData[i]?.[field] ?? "";
-        input.addEventListener("input", () => saveValue(i, field, input.value));
-        wrap.append(label, input);
-        fields.appendChild(wrap);
+    <section class="day-strip" aria-label="Selected day">
+      <div class="day-cell"><strong id="dayNumber">DAY 01</strong></div>
+      <div class="day-cell"><strong id="dayDate">07 DEC</strong></div>
+      <div class="day-cell"><strong id="dailyResult"> </strong></div>
+    </section>
+
+    <section class="table-shell" aria-label="Daily 30-minute scores">
+      <table>
+        <colgroup>
+          <col class="time-col">
+          <col class="score-col"><col class="score-col"><col class="score-col">
+          <col class="score-col"><col class="score-col"><col class="combined-col">
+        </colgroup>
+        <thead>
+          <tr>
+            <th scope="col">TIME</th>
+            <th scope="col">FOCUS</th>
+            <th scope="col">OBSESSION</th>
+            <th scope="col">FAST</th>
+            <th scope="col">PAIN</th>
+            <th scope="col">SATISFACTION</th>
+            <th scope="col">COMBINED</th>
+          </tr>
+        </thead>
+        <tbody id="sessionRows"></tbody>
+      </table>
+    </section>
+
+    <footer class="toolbar">
+      <span class="save-state" id="saveStatus" aria-live="polite"></span>
+      <button class="action-button" id="exportBtn" type="button">Export JSON</button>
+      <button class="action-button" id="importBtn" type="button">Restore JSON</button>
+      <input class="file-input" id="importFile" type="file" accept="application/json,.json">
+    </footer>
+  </main>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const START_DATE = new Date(2026, 11, 7);
+    const TOTAL_DAYS = 100;
+    const SESSIONS_PER_DAY = 36;
+    const TRACKED_FIELDS = ["Focus", "Obsession", "Fast", "Pain", "Satisfaction"];
+    const ALL_FIELDS = [...TRACKED_FIELDS, "Combined"];
+
+    // Keep this exact key: it is used by the user's existing published app.
+    const STORAGE_KEY = "god-report-data-v1";
+    const MIRROR_KEY = "god-report-recovery-v1";
+    const PRE_RESTORE_KEY = "god-report-pre-restore-v1";
+
+    let currentDay = 0;
+    let records = loadRecords();
+
+    const $ = (id) => document.getElementById(id);
+    const rowContainer = $("sessionRows");
+
+    function isObject(value) {
+      return value !== null && typeof value === "object" && !Array.isArray(value);
+    }
+
+    function parseStoredCandidate(raw) {
+      if (!raw) return null;
+      try {
+        const value = JSON.parse(raw);
+        const data = isObject(value?.records) ? value.records : value;
+        return isObject(data) ? cleanRecords(data) : null;
+      } catch {
+        return null;
       }
-      card.append(title, fields);
-      fragment.appendChild(card);
     }
-    container.replaceChildren(fragment);
-    document.getElementById("saveStatus").textContent = "";
-    window.scrollTo({ top:0, behavior:"instant" });
-  }
-  function saveValue(block, field, value) {
-    const dKey = dayKey(currentDay);
-    if (!records[dKey]) records[dKey] = {};
-    if (!records[dKey][block]) records[dKey][block] = {};
-    if (value === "") delete records[dKey][block][field];
-    else records[dKey][block][field] = value;
-    try {
-      localStorage.setItem(KEY, JSON.stringify(records));
-      document.getElementById("saveStatus").textContent = "Saved";
-    } catch {
-      document.getElementById("saveStatus").textContent = "Save failed";
-    }
-  }
-  document.getElementById("prevDay").addEventListener("click", () => { if(currentDay>0){currentDay--;render();} });
-  document.getElementById("nextDay").addEventListener("click", () => { if(currentDay<DAYS-1){currentDay++;render();} });
-  document.getElementById("exportBtn").addEventListener("click", () => {
-    const payload = { app:"God Report", version:1, startDate:"2026-12-07", days:100, fields:FIELDS, records };
-    const blob = new Blob([JSON.stringify(payload,null,2)], {type:"application/json"});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a"); a.href=url; a.download="god-report-backup.json"; a.click();
-    URL.revokeObjectURL(url);
-  });
-  document.getElementById("importBtn").addEventListener("click", () => document.getElementById("importFile").click());
-  document.getElementById("importFile").addEventListener("change", async (event) => {
-    const file = event.target.files?.[0]; if(!file) return;
-    try {
-      const parsed = JSON.parse(await file.text());
-      const incoming = parsed?.records;
-      if (parsed?.app !== "God Report" || !incoming || typeof incoming !== "object" || Array.isArray(incoming)) throw new Error("Invalid backup");
+
+    function cleanRecords(source) {
       const clean = {};
-      for(let day=1; day<=DAYS; day++) {
-        const source = incoming[String(day)];
-        if(!source || typeof source !== "object" || Array.isArray(source)) continue;
-        clean[String(day)] = {};
-        for(let block=0; block<36; block++) {
-          const row = source[block];
-          if(!row || typeof row !== "object" || Array.isArray(row)) continue;
-          clean[String(day)][block] = {};
-          for(const field of FIELDS) {
-            const v = row[field];
-            if(v !== undefined && v !== null && v !== "" && Number.isFinite(Number(v))) clean[String(day)][block][field] = String(v);
+      for (let day = 1; day <= TOTAL_DAYS; day++) {
+        const daySource = source[String(day)];
+        if (!isObject(daySource)) continue;
+        const cleanDay = {};
+        for (let block = 0; block < SESSIONS_PER_DAY; block++) {
+          const rowSource = daySource[String(block)] ?? daySource[block];
+          if (!isObject(rowSource)) continue;
+          const cleanRow = {};
+          for (const field of ALL_FIELDS) {
+            const value = rowSource[field];
+            if (value === "" || value === null || value === undefined) continue;
+            if (Number.isFinite(Number(value))) cleanRow[field] = String(value);
           }
+          if (Object.keys(cleanRow).length) cleanDay[String(block)] = cleanRow;
+        }
+        if (Object.keys(cleanDay).length) clean[String(day)] = cleanDay;
+      }
+      return clean;
+    }
+
+    function recordCount(data) {
+      let count = 0;
+      for (const rows of Object.values(data || {})) {
+        for (const row of Object.values(rows || {})) {
+          if (isObject(row)) count += Object.keys(row).length;
         }
       }
-      records = clean;
-      localStorage.setItem(KEY, JSON.stringify(records));
-      render();
-      document.getElementById("saveStatus").textContent = "Restored";
-    } catch { alert("Could not restore this JSON backup."); }
-    event.target.value = "";
-  });
-  render();
-  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
-  }
-})();
-</script>
+      return count;
+    }
+
+    function loadRecords() {
+      let primary = null;
+      let mirror = null;
+      try { primary = parseStoredCandidate(localStorage.getItem(STORAGE_KEY)); } catch {}
+      try { mirror = parseStoredCandidate(localStorage.getItem(MIRROR_KEY)); } catch {}
+      if (primary && (!mirror || recordCount(primary) >= recordCount(mirror))) {
+        try { if (!localStorage.getItem(MIRROR_KEY)) writeMirror(primary); } catch {}
+        return primary;
+      }
+      if (mirror) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(mirror)); } catch {}
+        return mirror;
+      }
+      return primary || {};
+    }
+
+    function writeMirror(data) {
+      try {
+        localStorage.setItem(MIRROR_KEY, JSON.stringify({
+          app: "God Report Recovery",
+          version: 1,
+          savedAt: new Date().toISOString(),
+          records: data
+        }));
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function persistRecords() {
+      const serialized = JSON.stringify(records);
+      try {
+        localStorage.setItem(STORAGE_KEY, serialized);
+        const mirrorSaved = writeMirror(records);
+        $("saveStatus").textContent = mirrorSaved ? "SAVED" : "SAVED";
+        return true;
+      } catch {
+        $("saveStatus").textContent = "SAVE ERROR";
+        return false;
+      }
+    }
+
+    function dateForDay(index) {
+      const date = new Date(START_DATE);
+      date.setDate(START_DATE.getDate() + index);
+      return date;
+    }
+
+    function dateShort(date) {
+      return new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short" })
+        .format(date).replace(/\s+/g, " ").toUpperCase();
+    }
+
+    function timeRange(index) {
+      const startMinutes = 6 * 60 + index * 30;
+      const endMinutes = startMinutes + 30;
+      const format = (total) => {
+        const hour24 = Math.floor(total / 60) % 24;
+        const minute = total % 60;
+        return `${String(hour24).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+      };
+      return `${format(startMinutes)}–${format(endMinutes)}`;
+    }
+
+    function currentDayData() {
+      return records[String(currentDay + 1)] || {};
+    }
+
+    function numberOrNull(value) {
+      if (value === undefined || value === null || value === "") return null;
+      const number = Number(value);
+      return Number.isFinite(number) ? number : null;
+    }
+
+    function sessionCombined(row) {
+      if (!row) return null;
+      const values = TRACKED_FIELDS.map((field) => numberOrNull(row[field]));
+      if (values.some((value) => value === null)) return null;
+      return values.reduce((sum, value) => sum + value, 0) / TRACKED_FIELDS.length;
+    }
+
+    function displayNumber(value, maxDecimals = 1) {
+      if (value === null || value === undefined || !Number.isFinite(value)) return "";
+      const rounded = Number(value.toFixed(maxDecimals));
+      return String(rounded);
+    }
+
+    function scoreClass(value) {
+      if (value === null || value === undefined || !Number.isFinite(value)) return "";
+      if (value < 5) {
+        const level = Math.max(0, Math.min(4, Math.floor(value)));
+        return `score-red-${level}`;
+      }
+      if (value < 8) {
+        const level = Math.max(5, Math.min(7, Math.floor(value)));
+        return `score-green-${level}`;
+      }
+      const level = value >= 10 ? 10 : value >= 9 ? 9 : 8;
+      return `score-gold-${level}`;
+    }
+
+    function deltaValue(current, previous) {
+      if (current === null || previous === null) return null;
+      return current - previous;
+    }
+
+    function deltaText(delta) {
+      if (delta === null || !Number.isFinite(delta)) return "";
+      if (Math.abs(delta) < 0.0000001) return "0";
+      const rounded = Number(delta.toFixed(2));
+      return rounded > 0 ? `+${rounded}` : `−${Math.abs(rounded)}`;
+    }
+
+    function updateDeltaElement(element, delta) {
+      const text = deltaText(delta);
+      element.textContent = text;
+      element.className = "delta";
+      if (text) {
+        element.classList.add(delta > 0 ? "delta-up" : delta < 0 ? "delta-down" : "delta-same");
+      }
+    }
+
+    function makeDelta(delta) {
+      const element = document.createElement("span");
+      updateDeltaElement(element, delta);
+      return element;
+    }
+
+    function updateFieldDeltaForNextRow(blockIndex, field) {
+      const nextIndex = blockIndex + 1;
+      if (nextIndex >= SESSIONS_PER_DAY) return;
+      const cellIndex = TRACKED_FIELDS.indexOf(field) + 1;
+      const cell = rowContainer.querySelectorAll("tr")[nextIndex]?.children[cellIndex];
+      const deltaElement = cell?.querySelector(".delta");
+      if (!deltaElement) return;
+      const data = currentDayData();
+      const currentValue = numberOrNull(data[String(nextIndex)]?.[field]);
+      const previousValue = numberOrNull(data[String(blockIndex)]?.[field]);
+      updateDeltaElement(deltaElement, deltaValue(currentValue, previousValue));
+    }
+
+    function makeScoreControl({ value, previous, field, blockIndex, isCombined = false }) {
+      const wrapper = document.createElement("div");
+      wrapper.className = `score-stack${isCombined ? " computed-stack" : ""}`;
+
+      const number = numberOrNull(value);
+      const previousNumber = numberOrNull(previous);
+      const initialDelta = deltaValue(number, previousNumber);
+      const deltaElement = makeDelta(initialDelta);
+      const valueText = document.createElement("span");
+      valueText.className = `score-value ${scoreClass(number)}`.trim();
+      valueText.textContent = displayNumber(number, 2);
+
+      if (!isCombined) {
+        const input = document.createElement("input");
+        input.className = "score-input";
+        input.type = "number";
+        input.inputMode = "decimal";
+        input.min = "0";
+        input.max = "10";
+        input.step = "any";
+        input.autocomplete = "off";
+        input.spellcheck = false;
+        input.value = value ?? "";
+        input.setAttribute("aria-label", `${timeRange(blockIndex)} ${field}`);
+        input.title = `${field} · ${timeRange(blockIndex)}`;
+        input.addEventListener("input", () => {
+          const raw = input.value;
+          if (raw === "") {
+            setScore(blockIndex, field, "");
+            valueText.textContent = "";
+            valueText.className = "score-value";
+            updateDeltaElement(deltaElement, null);
+            updateFieldDeltaForNextRow(blockIndex, field);
+            updateCombinedForRow(blockIndex);
+            updateCombinedForRow(blockIndex + 1);
+            updateDailyResult();
+            return;
+          }
+          const parsed = Number(raw);
+          if (!Number.isFinite(parsed) || parsed < 0 || parsed > 10) {
+            input.setCustomValidity("Enter a score from 0 to 10.");
+            input.reportValidity();
+            return;
+          }
+          input.setCustomValidity("");
+          setScore(blockIndex, field, raw);
+          valueText.textContent = displayNumber(parsed, 2);
+          valueText.className = `score-value ${scoreClass(parsed)}`.trim();
+          const previousValue = blockIndex > 0
+            ? numberOrNull(currentDayData()[String(blockIndex - 1)]?.[field])
+            : null;
+          updateDeltaElement(deltaElement, blockIndex === 0 ? null : deltaValue(parsed, previousValue));
+          updateFieldDeltaForNextRow(blockIndex, field);
+          updateCombinedForRow(blockIndex);
+          updateCombinedForRow(blockIndex + 1);
+          updateDailyResult();
+        });
+        wrapper.append(input, valueText, deltaElement);
+      } else {
+        wrapper.append(valueText, deltaElement);
+      }
+      return wrapper;
+    }
+
+    function setScore(blockIndex, field, value) {
+      const dayKey = String(currentDay + 1);
+      if (!records[dayKey]) records[dayKey] = {};
+      if (!records[dayKey][String(blockIndex)]) records[dayKey][String(blockIndex)] = {};
+      const row = records[dayKey][String(blockIndex)];
+      if (value === "") delete row[field];
+      else row[field] = String(value);
+      if (!Object.keys(row).length) delete records[dayKey][String(blockIndex)];
+      if (!Object.keys(records[dayKey]).length) delete records[dayKey];
+      persistRecords();
+    }
+
+    function updateCombinedForRow(blockIndex) {
+      const rows = [...rowContainer.querySelectorAll("tr")];
+      const tr = rows[blockIndex];
+      if (!tr) return;
+      const data = currentDayData();
+      const combined = sessionCombined(data[String(blockIndex)]);
+      const previousCombined = blockIndex > 0 ? sessionCombined(data[String(blockIndex - 1)]) : null;
+      const cell = tr.lastElementChild;
+      cell.replaceChildren(makeScoreControl({
+        value: combined === null ? "" : displayNumber(combined, 2),
+        previous: previousCombined,
+        field: "Combined",
+        blockIndex,
+        isCombined: true
+      }));
+    }
+
+    function updateDailyResult() {
+      const data = currentDayData();
+      const combinedValues = [];
+      for (let i = 0; i < SESSIONS_PER_DAY; i++) {
+        const combined = sessionCombined(data[String(i)]);
+        if (combined === null) {
+          $("dailyResult").textContent = "";
+          return;
+        }
+        combinedValues.push(combined);
+      }
+      const average = combinedValues.reduce((sum, value) => sum + value, 0) / SESSIONS_PER_DAY;
+      $("dailyResult").textContent = displayNumber(average, 2);
+    }
+
+    function render() {
+      const date = dateForDay(currentDay);
+      $("dayNumber").textContent = `DAY ${String(currentDay + 1).padStart(2, "0")}`;
+      $("dayDate").textContent = dateShort(date);
+      $("prevDay").disabled = currentDay === 0;
+      $("nextDay").disabled = currentDay === TOTAL_DAYS - 1;
+
+      const dayData = currentDayData();
+      const fragment = document.createDocumentFragment();
+      for (let i = 0; i < SESSIONS_PER_DAY; i++) {
+        const row = document.createElement("tr");
+        const timeCell = document.createElement("td");
+        timeCell.textContent = timeRange(i);
+        row.appendChild(timeCell);
+
+        const currentRow = dayData[String(i)] || {};
+        const previousRow = i > 0 ? dayData[String(i - 1)] || {} : {};
+        for (const field of TRACKED_FIELDS) {
+          const cell = document.createElement("td");
+          const value = currentRow[field] ?? "";
+          const previous = i > 0 ? previousRow[field] : null;
+          cell.appendChild(makeScoreControl({ value, previous, field, blockIndex: i }));
+          row.appendChild(cell);
+        }
+        const combinedCell = document.createElement("td");
+        const combined = sessionCombined(currentRow);
+        const previousCombined = i > 0 ? sessionCombined(previousRow) : null;
+        combinedCell.appendChild(makeScoreControl({
+          value: combined === null ? "" : displayNumber(combined, 2),
+          previous: previousCombined,
+          field: "Combined",
+          blockIndex: i,
+          isCombined: true
+        }));
+        row.appendChild(combinedCell);
+        fragment.appendChild(row);
+      }
+      rowContainer.replaceChildren(fragment);
+      updateDailyResult();
+      if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function downloadJSON(payload, filename) {
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    $("prevDay").addEventListener("click", () => {
+      if (currentDay > 0) { currentDay--; render(); }
+    });
+    $("nextDay").addEventListener("click", () => {
+      if (currentDay < TOTAL_DAYS - 1) { currentDay++; render(); }
+    });
+
+    $("exportBtn").addEventListener("click", () => {
+      const today = new Date().toISOString().slice(0, 10);
+      downloadJSON({
+        app: "God Report",
+        version: 2,
+        startDate: "2026-12-07",
+        days: TOTAL_DAYS,
+        sessionsPerDay: SESSIONS_PER_DAY,
+        fields: ALL_FIELDS,
+        exportedAt: new Date().toISOString(),
+        records
+      }, `god-report-backup-${today}.json`);
+    });
+
+    $("importBtn").addEventListener("click", () => $("importFile").click());
+    $("importFile").addEventListener("change", async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!isObject(parsed) || (parsed.app && parsed.app !== "God Report")) throw new Error("Invalid backup");
+        const incomingSource = isObject(parsed.records) ? parsed.records : parsed;
+        const incoming = cleanRecords(incomingSource);
+        if (!Object.keys(incoming).length) throw new Error("No report records found");
+        const accepted = window.confirm("Restore this backup? Existing records will be kept where the backup has no matching score. Matching scores will use the backup value.");
+        if (!accepted) return;
+
+        try {
+          localStorage.setItem(PRE_RESTORE_KEY, JSON.stringify({
+            app: "God Report Recovery",
+            savedAt: new Date().toISOString(),
+            records
+          }));
+        } catch {}
+
+        // Merge by day/session/field so restoring an older file cannot erase other saved days.
+        const merged = cleanRecords(records);
+        for (const [day, dayRows] of Object.entries(incoming)) {
+          if (!merged[day]) merged[day] = {};
+          for (const [block, row] of Object.entries(dayRows)) {
+            if (!merged[day][block]) merged[day][block] = {};
+            Object.assign(merged[day][block], row);
+          }
+        }
+        records = cleanRecords(merged);
+        if (!persistRecords()) throw new Error("Could not save restored data");
+        render();
+        $("saveStatus").textContent = "RESTORED";
+      } catch {
+        window.alert("This backup could not be restored.");
+      } finally {
+        event.target.value = "";
+      }
+    });
+
+    // Preserve existing localStorage records and create an initial recovery mirror.
+    try {
+      if (Object.keys(records).length && !localStorage.getItem(MIRROR_KEY)) writeMirror(records);
+    } catch {}
+
+    render();
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js", { updateViaCache: "none" }).catch(() => {});
+      });
+    }
+  })();
+  </script>
 </body>
 </html>
