@@ -295,17 +295,95 @@
     .action-button:hover { border-color: rgba(231,191,98,.6); color: #f6d894; }
     .save-state { margin-right: auto; color: #7f93ae; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
     .file-input { display: none; }
-    @media (max-width: 600px) {
-      .app { padding-left: 10px; padding-right: 10px; }
-      .topbar { margin-bottom: 12px; min-height: 52px; }
-      .nav-button { width: 38px; height: 38px; border-radius: 11px; }
-      .day-strip { gap: 6px; margin-bottom: 12px; }
-      .day-cell { min-height: 58px; padding: 8px 4px; border-radius: 10px; }
-      table { min-width: 1000px; }
-      thead th { height: 43px; }
-      tbody td { height: 57px; padding: 5px 6px; }
-      .score-stack { min-width: 68px; min-height: 43px; }
-      .toolbar { padding-top: 10px; }
+    /* Mobile-first session cards: no sideways scrolling on a phone. */
+    .mobile-sessions { display: none; }
+    .session-card {
+      padding: 11px;
+      border: 1px solid rgba(133, 161, 205, .22);
+      border-radius: 15px;
+      background: linear-gradient(145deg, rgba(17, 34, 57, .98), rgba(8, 16, 29, .99));
+      box-shadow: 0 10px 26px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.035);
+    }
+    .session-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 24px;
+      margin-bottom: 9px;
+      padding: 0 2px 8px;
+      border-bottom: 1px solid rgba(143, 169, 207, .15);
+    }
+    .session-time {
+      color: #f1f5fc;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: .035em;
+      font-variant-numeric: tabular-nums;
+    }
+    .session-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .mobile-field {
+      min-width: 0;
+      padding: 7px;
+      border: 1px solid rgba(130, 157, 198, .14);
+      border-radius: 11px;
+      background: rgba(5, 12, 22, .58);
+    }
+    .field-label {
+      display: block;
+      margin: 0 2px 6px;
+      color: #9eafc9;
+      font-size: 9px;
+      line-height: 1.1;
+      font-weight: 850;
+      letter-spacing: .075em;
+      white-space: nowrap;
+    }
+    .mobile-field .score-stack {
+      width: 100%;
+      min-width: 0;
+      min-height: 51px;
+      border-radius: 9px;
+    }
+    .mobile-field .score-value { font-size: 22px; }
+    .mobile-field .computed-stack { border-color: rgba(214, 174, 85, .25); }
+    .mobile-field .delta { right: 7px; bottom: 4px; font-size: 10px; }
+    .score-stack.gold-level-8 { border-color: rgba(217, 174, 83, .44); box-shadow: inset 0 0 14px rgba(229,183,76,.045), 0 0 9px rgba(229,183,76,.07); }
+    .score-stack.gold-level-9 { border-color: rgba(238,196,92,.63); box-shadow: inset 0 0 17px rgba(229,183,76,.08), 0 0 13px rgba(229,183,76,.13); }
+    .score-stack.gold-level-10 { border-color: rgba(255,222,144,.88); background: linear-gradient(145deg, rgba(48,38,20,.68), rgba(10,17,28,.98)); box-shadow: inset 0 0 22px rgba(255,207,96,.13), 0 0 9px rgba(255,213,111,.25), 0 0 22px rgba(235,177,58,.15); }
+    .toolbar { flex-wrap: wrap; }
+    @media (max-width: 700px) {
+      .app { width: 100%; padding: max(9px, env(safe-area-inset-top)) 10px max(16px, env(safe-area-inset-bottom)); }
+      .topbar { margin-bottom: 11px; min-height: 49px; grid-template-columns: 38px 1fr 38px; }
+      .brand { font-size: clamp(21px, 6vw, 28px); letter-spacing: .095em; }
+      .nav-button { width: 36px; height: 36px; border-radius: 10px; font-size: 23px; }
+      .day-strip { gap: 7px; margin-bottom: 12px; }
+      .day-cell { min-height: 58px; padding: 8px 3px; border-radius: 11px; }
+      .day-cell strong { font-size: clamp(15px, 4.3vw, 19px); }
+      #dailyResult { font-size: clamp(22px, 6vw, 28px); }
+      .table-shell { display: none; }
+      .mobile-sessions { display: grid; gap: 9px; }
+      .session-card { padding: 9px; border-radius: 13px; }
+      .session-head { margin-bottom: 7px; padding-bottom: 6px; }
+      .session-time { font-size: 13px; }
+      .session-fields { gap: 7px; }
+      .mobile-field { padding: 6px; border-radius: 10px; }
+      .field-label { font-size: 8.5px; margin-bottom: 5px; }
+      .mobile-field .score-stack { min-height: 48px; }
+      .mobile-field .score-value { font-size: 21px; }
+      .toolbar { gap: 7px; padding-top: 12px; }
+      .save-state { flex-basis: 100%; min-height: 12px; }
+      .action-button { flex: 1 1 calc(50% - 7px); min-height: 42px; font-size: 11px; }
+    }
+    @media (max-width: 360px) {
+      .app { padding-left: 8px; padding-right: 8px; }
+      .session-fields { gap: 6px; }
+      .mobile-field { padding: 5px; }
+      .field-label { font-size: 8px; letter-spacing: .045em; }
+      .mobile-field .score-stack { min-height: 45px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -325,6 +403,8 @@
       <div class="day-cell"><strong id="dayDate">07 DEC</strong></div>
       <div class="day-cell"><strong id="dailyResult"> </strong></div>
     </section>
+
+    <section class="mobile-sessions" id="mobileSessions" aria-label="Daily 30-minute sessions"></section>
 
     <section class="table-shell" aria-label="Daily 30-minute scores">
       <table>
@@ -376,6 +456,7 @@
 
     const $ = (id) => document.getElementById(id);
     const rowContainer = $("sessionRows");
+    const mobileContainer = $("mobileSessions");
 
     function isObject(value) {
       return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -424,20 +505,36 @@
       return count;
     }
 
+    function mergeRecordSets(base, addition) {
+      const merged = cleanRecords(base || {});
+      for (const [day, dayRows] of Object.entries(cleanRecords(addition || {}))) {
+        if (!merged[day]) merged[day] = {};
+        for (const [block, row] of Object.entries(dayRows)) {
+          if (!merged[day][block]) merged[day][block] = {};
+          // Keep the primary store's value when both copies contain the same field.
+          for (const [field, value] of Object.entries(row)) {
+            if (merged[day][block][field] === undefined) merged[day][block][field] = value;
+          }
+        }
+      }
+      return cleanRecords(merged);
+    }
+
     function loadRecords() {
       let primary = null;
       let mirror = null;
       try { primary = parseStoredCandidate(localStorage.getItem(STORAGE_KEY)); } catch {}
       try { mirror = parseStoredCandidate(localStorage.getItem(MIRROR_KEY)); } catch {}
-      if (primary && (!mirror || recordCount(primary) >= recordCount(mirror))) {
-        try { if (!localStorage.getItem(MIRROR_KEY)) writeMirror(primary); } catch {}
-        return primary;
-      }
-      if (mirror) {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(mirror)); } catch {}
-        return mirror;
-      }
-      return primary || {};
+      // Recover the union of both same-device copies; never discard a score just
+      // because one of the two browser storage writes was interrupted.
+      const recovered = mergeRecordSets(primary || {}, mirror || {});
+      try {
+        if (Object.keys(recovered).length) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(recovered));
+          writeMirror(recovered);
+        }
+      } catch {}
+      return recovered;
     }
 
     function writeMirror(data) {
@@ -556,21 +653,26 @@
     function updateFieldDeltaForNextRow(blockIndex, field) {
       const nextIndex = blockIndex + 1;
       if (nextIndex >= SESSIONS_PER_DAY) return;
-      const cellIndex = TRACKED_FIELDS.indexOf(field) + 1;
-      const cell = rowContainer.querySelectorAll("tr")[nextIndex]?.children[cellIndex];
-      const deltaElement = cell?.querySelector(".delta");
-      if (!deltaElement) return;
       const data = currentDayData();
       const currentValue = numberOrNull(data[String(nextIndex)]?.[field]);
       const previousValue = numberOrNull(data[String(blockIndex)]?.[field]);
-      updateDeltaElement(deltaElement, deltaValue(currentValue, previousValue));
+      const delta = deltaValue(currentValue, previousValue);
+
+      const cellIndex = TRACKED_FIELDS.indexOf(field) + 1;
+      const desktopDelta = rowContainer.querySelectorAll("tr")[nextIndex]?.children[cellIndex]?.querySelector(".delta");
+      if (desktopDelta) updateDeltaElement(desktopDelta, delta);
+      const mobileDelta = mobileContainer.querySelector(`.session-card[data-block="${nextIndex}"] .mobile-field[data-field="${field}"] .delta`);
+      if (mobileDelta) updateDeltaElement(mobileDelta, delta);
     }
 
     function makeScoreControl({ value, previous, field, blockIndex, isCombined = false }) {
       const wrapper = document.createElement("div");
       wrapper.className = `score-stack${isCombined ? " computed-stack" : ""}`;
+      wrapper.dataset.field = field;
+      wrapper.dataset.block = String(blockIndex);
 
       const number = numberOrNull(value);
+      if (number !== null && number >= 8) wrapper.classList.add(number >= 10 ? "gold-level-10" : number >= 9 ? "gold-level-9" : "gold-level-8");
       const previousNumber = numberOrNull(previous);
       const initialDelta = deltaValue(number, previousNumber);
       const deltaElement = makeDelta(initialDelta);
@@ -597,6 +699,7 @@
             setScore(blockIndex, field, "");
             valueText.textContent = "";
             valueText.className = "score-value";
+            wrapper.classList.remove("gold-level-8", "gold-level-9", "gold-level-10");
             updateDeltaElement(deltaElement, null);
             updateFieldDeltaForNextRow(blockIndex, field);
             updateCombinedForRow(blockIndex);
@@ -614,6 +717,8 @@
           setScore(blockIndex, field, raw);
           valueText.textContent = displayNumber(parsed, 2);
           valueText.className = `score-value ${scoreClass(parsed)}`.trim();
+          wrapper.classList.remove("gold-level-8", "gold-level-9", "gold-level-10");
+          if (parsed >= 8) wrapper.classList.add(parsed >= 10 ? "gold-level-10" : parsed >= 9 ? "gold-level-9" : "gold-level-8");
           const previousValue = blockIndex > 0
             ? numberOrNull(currentDayData()[String(blockIndex - 1)]?.[field])
             : null;
@@ -643,20 +748,28 @@
     }
 
     function updateCombinedForRow(blockIndex) {
-      const rows = [...rowContainer.querySelectorAll("tr")];
-      const tr = rows[blockIndex];
-      if (!tr) return;
+      if (blockIndex < 0 || blockIndex >= SESSIONS_PER_DAY) return;
       const data = currentDayData();
       const combined = sessionCombined(data[String(blockIndex)]);
       const previousCombined = blockIndex > 0 ? sessionCombined(data[String(blockIndex - 1)]) : null;
-      const cell = tr.lastElementChild;
-      cell.replaceChildren(makeScoreControl({
+      const controlOptions = {
         value: combined === null ? "" : displayNumber(combined, 2),
         previous: previousCombined,
         field: "Combined",
         blockIndex,
         isCombined: true
-      }));
+      };
+      const tr = rowContainer.querySelectorAll("tr")[blockIndex];
+      if (tr?.lastElementChild) tr.lastElementChild.replaceChildren(makeScoreControl(controlOptions));
+      const mobileField = mobileContainer.querySelector(`.session-card[data-block="${blockIndex}"] .mobile-field[data-field="Combined"]`);
+      if (mobileField) mobileField.replaceChildren(makeFieldLabel("Combined"), makeScoreControl(controlOptions));
+    }
+
+    function makeFieldLabel(field) {
+      const label = document.createElement("span");
+      label.className = "field-label";
+      label.textContent = field.toUpperCase();
+      return label;
     }
 
     function updateDailyResult() {
@@ -682,20 +795,24 @@
       $("nextDay").disabled = currentDay === TOTAL_DAYS - 1;
 
       const dayData = currentDayData();
-      const fragment = document.createDocumentFragment();
+      const desktopFragment = document.createDocumentFragment();
+      const mobileFragment = document.createDocumentFragment();
       for (let i = 0; i < SESSIONS_PER_DAY; i++) {
+        const currentRow = dayData[String(i)] || {};
+        const previousRow = i > 0 ? dayData[String(i - 1)] || {} : {};
+
         const row = document.createElement("tr");
         const timeCell = document.createElement("td");
         timeCell.textContent = timeRange(i);
         row.appendChild(timeCell);
-
-        const currentRow = dayData[String(i)] || {};
-        const previousRow = i > 0 ? dayData[String(i - 1)] || {} : {};
         for (const field of TRACKED_FIELDS) {
           const cell = document.createElement("td");
-          const value = currentRow[field] ?? "";
-          const previous = i > 0 ? previousRow[field] : null;
-          cell.appendChild(makeScoreControl({ value, previous, field, blockIndex: i }));
+          cell.appendChild(makeScoreControl({
+            value: currentRow[field] ?? "",
+            previous: i > 0 ? previousRow[field] : null,
+            field,
+            blockIndex: i
+          }));
           row.appendChild(cell);
         }
         const combinedCell = document.createElement("td");
@@ -709,9 +826,49 @@
           isCombined: true
         }));
         row.appendChild(combinedCell);
-        fragment.appendChild(row);
+        desktopFragment.appendChild(row);
+
+        const card = document.createElement("article");
+        card.className = "session-card";
+        card.dataset.block = String(i);
+        const head = document.createElement("div");
+        head.className = "session-head";
+        const time = document.createElement("strong");
+        time.className = "session-time";
+        time.textContent = timeRange(i);
+        head.appendChild(time);
+        card.appendChild(head);
+
+        const fieldsGrid = document.createElement("div");
+        fieldsGrid.className = "session-fields";
+        for (const field of ALL_FIELDS) {
+          const fieldBox = document.createElement("div");
+          fieldBox.className = "mobile-field";
+          fieldBox.dataset.field = field;
+          fieldBox.appendChild(makeFieldLabel(field));
+          if (field === "Combined") {
+            fieldBox.appendChild(makeScoreControl({
+              value: combined === null ? "" : displayNumber(combined, 2),
+              previous: previousCombined,
+              field,
+              blockIndex: i,
+              isCombined: true
+            }));
+          } else {
+            fieldBox.appendChild(makeScoreControl({
+              value: currentRow[field] ?? "",
+              previous: i > 0 ? previousRow[field] : null,
+              field,
+              blockIndex: i
+            }));
+          }
+          fieldsGrid.appendChild(fieldBox);
+        }
+        card.appendChild(fieldsGrid);
+        mobileFragment.appendChild(card);
       }
-      rowContainer.replaceChildren(fragment);
+      rowContainer.replaceChildren(desktopFragment);
+      mobileContainer.replaceChildren(mobileFragment);
       updateDailyResult();
       if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "instant" });
     }

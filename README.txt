@@ -1,42 +1,48 @@
-GOD REPORT — UPDATED APP
+GOD REPORT — MOBILE-FIRST UPDATE
 
-FILES
-- index.html: updated app and 100-day tracking table
-- manifest.webmanifest: Android/PWA install information
-- service-worker.js: offline app shell and app update handling
+WHAT'S INCLUDED
+- index.html: mobile-friendly God Report tracker for the full 100 days
+- manifest.webmanifest: Android install information
+- service-worker.js: offline app shell and versioned updates
 - icon-192.png and icon-512.png: app icons
 
-IMPORTANT: KEEP THE SAME GITHUB PAGES ADDRESS
-The updated app keeps the original LocalStorage key:
-  god-report-data-v1
+MOBILE LAYOUT
+- On phones, every 30-minute session appears as a compact card.
+- Each card shows Focus, Obsession, Fast, Pain, Satisfaction and auto-calculated Combined.
+- No horizontal table scrolling is needed on a phone.
+- Scores 0–4 are red, 5–7 green, and 8–10 metallic gold with shimmer/glow.
+- The small + / − difference is shown under the current score versus the previous session.
+- The daily result appears only after all 36 sessions have complete scores.
 
-To keep your existing entries, update the files in the SAME GitHub repository
-and keep the SAME GitHub Pages URL/origin. Do not create a new repository/site
-for this update. The app does not clear the old LocalStorage data.
-
-DATA STORAGE
-- Scores save to this browser/device as you type.
-- A second local recovery copy is maintained automatically.
-- Export JSON creates a separate backup file.
-- Restore JSON merges backup scores into the current report; days/scores not
-  present in the backup are kept. Matching scores use the backup value.
-- Data is browser/device-local. It does not automatically sync between devices
-  or browsers. Keep JSON backups in a separate safe location.
-- Clearing browser/site data can still remove browser-local records.
+DATA PRESERVATION — IMPORTANT
+- This update keeps the original LocalStorage key exactly:
+    god-report-data-v1
+- Existing scores on the same phone, in the same browser and same GitHub Pages URL/origin, remain available.
+- The app saves locally on this phone. It does not sync to another device or browser.
+- A second on-device recovery copy is maintained automatically.
+- Export JSON makes an independent backup. Save it somewhere safe regularly.
+- Restore JSON merges the backup into current records; scores/days missing from the backup are kept.
+- Clearing Chrome/site data, changing browser, or changing the published site origin can make local records unavailable. Export a JSON backup first.
 
 PUBLISH THE UPDATE
-1. Open the SAME GitHub repository used for the current God Report website.
-2. Open the repository's file list.
-3. Upload these six files from this folder and choose to replace the existing
-   files: index.html, manifest.webmanifest, service-worker.js, icon-192.png,
-   icon-512.png, README.txt.
-4. Commit the changes.
-5. Open the SAME published GitHub Pages URL. Refresh the page after deployment.
-6. On Android, reopen the installed app while online once so the updated app
-   shell can download. The browser's local records stay on that same origin.
+1. On the phone, open the current God Report site and tap Export JSON first.
+2. Download and extract the supplied ZIP on your computer or phone.
+3. Open the SAME GitHub repository used by the current God Report site.
+4. Replace these six files in the repository:
+   index.html
+   manifest.webmanifest
+   service-worker.js
+   icon-192.png
+   icon-512.png
+   README.txt
+5. Commit the changes.
+6. Open the SAME GitHub Pages URL on the same phone while online.
+7. Refresh the page once, or close and reopen the installed app while online, so the new app shell is downloaded.
+8. Confirm that your previous scores are still there. Keep your JSON backup.
 
 SCHEDULE
 - Day 1: 7 December 2026
 - Day 100: 16 March 2027
 - 36 consecutive 30-minute sessions per day
-- From 06:00–06:30 through 23:30–00:00
+- First session: 06:00–06:30
+- Last session: 23:30–00:00
